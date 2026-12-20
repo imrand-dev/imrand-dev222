@@ -328,14 +328,14 @@ jobs:
 
               text(
                   20, 186, footer,
-                  11, "start", "#666666", 400
+                  13, "start", "#666666", 400
               )
 
               # Last Updated Date
 
               text(
                   478, 186, date,
-                  10, "end", "#777777", 400
+                  12, "end", "#777777", 400
               )
 
               result = "\n".join(s + ["</svg>"])
