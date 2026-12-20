@@ -33,7 +33,7 @@
 
 <p align="center">
   <a id="leetcode-card" href="https://leetcode.com/u/imranxyz/">
-    <img src="./assets/problem-solving/leetcode.svg" width="626" alt="LeetCode Statistics"/>
+    <img src="./assets/problem-solving/leetcode.svg" width="426" alt="LeetCode Statistics"/>
   </a>
 </p>
 
