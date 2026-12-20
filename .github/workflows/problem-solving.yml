@@ -7,7 +7,7 @@ on:
       - README.md
       - .github/workflows/problem-solving.yml
   schedule:
-    - cron: '17 1 * * *'
+    - cron: "17 1 * * *"
 
 permissions:
   contents: write
@@ -18,69 +18,66 @@ concurrency:
 
 jobs:
   refresh:
-    if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
+    if: github.ref_name == github.event.repository.default_branch
     timeout-minutes: 5
 
     steps:
-      - id: checkout
+      - name: Checkout repository
+        id: checkout
         uses: actions/checkout@v4
 
-      - name: Generate white cards
+      - name: Generate profile cards
         shell: python
         run: |
-          import json, re, urllib.request
+          import json
+          import re
+          import urllib.request
           from datetime import datetime, timezone
-          from html import escape
           from pathlib import Path
+          from html import escape
           from xml.etree import ElementTree as ET
 
-          readme = Path("README.md").read_text(encoding="utf-8")
           out = Path("assets/problem-solving")
           out.mkdir(parents=True, exist_ok=True)
+
+          readme = Path("README.md").read_text(encoding="utf-8")
           today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
-          # ==========================================
-          # Automatically extract usernames from README
-          # ==========================================
+          # Extract usernames automatically from README
 
           def profile(key, domain):
               pattern = rf'<a\s+id="{key}-card"\s+href="https://{domain}/([\w.-]+)/?(?:[?#][^"]*)?"'
               users = re.findall(pattern, readme, re.I)
 
               if len(users) != 1 or users[0] in (".", ".."):
-                  raise ValueError(f"Check {key}-card in README.md")
+                  raise ValueError(f"Invalid {key} profile URL in README")
 
               return users[0]
 
-          # ==========================================
-          # Fetch public profile statistics
-          # ==========================================
+          # Fetch API data
 
           def fetch(url, body=None):
               data = json.dumps(body).encode() if body else None
 
               headers = {
-                  "User-Agent": "ProfileCards/1.0",
+                  "User-Agent": "Mozilla/5.0",
                   "Accept": "application/json",
                   "Content-Type": "application/json"
               }
 
               req = urllib.request.Request(
-                  url,
-                  data=data,
-                  headers=headers
+                  url, data=data, headers=headers
               )
 
               with urllib.request.urlopen(req, timeout=20) as response:
                   return json.load(response)
 
-          # ==========================================
           # LeetCode statistics
-          # ==========================================
 
           def leetcode(user):
-              query = """query stats($u:String!) {
+              query = """
+              query stats($u:String!) {
                 allQuestionsCount {
                   difficulty
                   count
@@ -98,21 +95,26 @@ jobs:
                   rating
                   attendedContestsCount
                 }
-              }"""
+              }
+              """
 
-              data = fetch(
+              result = fetch(
                   "https://leetcode.com/graphql/",
                   {
                       "query": query,
                       "variables": {"u": user}
                   }
-              )["data"]
+              )
+
+              data = result["data"]
+
+              if not data.get("matchedUser"):
+                  raise ValueError("LeetCode user unavailable")
 
               stats = data["matchedUser"]["submitStatsGlobal"]["acSubmissionNum"]
 
               counts = {
-                  x["difficulty"]: x
-                  for x in stats
+                  x["difficulty"]: x for x in stats
               }
 
               limits = {
@@ -133,28 +135,25 @@ jobs:
                   else "—"
               )
 
-              footer = (
-                  f'Accepted submissions: {counts["All"]["submissions"]}'
-                  f'  /  Contest rating: {rating}'
-              )
+              accepted = counts["All"]["submissions"]
 
-              return (
-                  counts["All"]["count"],
-                  limits["All"],
-                  rows,
-                  footer
-              )
+              footer = f"Accepted submissions: {accepted}  /  Contest rating: {rating}"
 
-          # ==========================================
+              return counts["All"]["count"], limits["All"], rows, footer
+
           # HackerRank statistics
-          # ==========================================
 
           def hackerrank(user):
               base = "https://www.hackerrank.com/"
 
-              badges = fetch(
+              result = fetch(
                   base + "rest/hackers/" + user + "/badges"
-              )["models"]
+              )
+
+              badges = result["models"]
+
+              if not isinstance(badges, list):
+                  raise ValueError("HackerRank data unavailable")
 
               earned = sorted(
                   [
@@ -165,8 +164,10 @@ jobs:
                   reverse=True
               )
 
+              peak = max([n for n, _ in earned], default=1)
+
               rows = [
-                  (label, stars, earned[0][0])
+                  (label, stars, peak)
                   for stars, label in earned[:3]
               ]
 
@@ -183,131 +184,61 @@ jobs:
                   )
 
               except Exception:
-                  print("::warning::Certificate data unavailable")
                   passed = "—"
+                  print("::warning::Certificate data unavailable")
 
-              footer = (
-                  f"Certificates: {passed}"
-                  f"  /  Total stars: {sum(n for n, _ in earned)}"
-              )
+              stars = sum(n for n, _ in earned)
+
+              footer = f"Certificates: {passed}  /  Total stars: {stars}"
 
               return len(earned), len(badges), rows, footer
 
-          # ==========================================
-          # Premium matching white card design
-          # ==========================================
+          # White SVG card design
 
           def render(title, user, total, limit, rows, footer):
               lc = title == "LeetCode"
 
               svg = [
-                  '<svg xmlns="http://www.w3.org/2000/svg" '
-                  'width="520" height="244" viewBox="0 0 520 244">',
-
-                  '<rect x="1" y="1" width="518" height="242" '
-                  'rx="6" fill="white" stroke="#dedede"/>'
+                  '<svg xmlns="http://www.w3.org/2000/svg" width="520" height="244" viewBox="0 0 520 244">',
+                  '<rect x="1" y="1" width="518" height="242" rx="6" fill="#ffffff" stroke="#dedede"/>'
               ]
 
-              def text(x, y, value, size=15,
-                       anchor="start", color="#171717"):
-
-                  font = (
-                      "Georgia,serif"
-                      if size >= 17
-                      else "Arial,sans-serif"
-                  )
+              def text(x, y, value, size=15, anchor="start", color="#171717"):
+                  font = "Georgia,serif" if size >= 17 else "Arial,sans-serif"
+                  value = escape(str(value))
 
                   svg.append(
-                      f'<text x="{x}" y="{y}" '
-                      f'font-family="{font}" '
-                      f'font-size="{size}" '
-                      f'font-weight="600" '
-                      f'text-anchor="{anchor}" '
-                      f'fill="{color}">'
-                      f'{escape(str(value))}</text>'
+                      f'<text x="{x}" y="{y}" font-family="{font}" '
+                      f'font-size="{size}" font-weight="600" '
+                      f'text-anchor="{anchor}" fill="{color}">'
+                      f'{value}</text>'
                   )
 
               # Header
 
               text(22, 38, title, 24)
-
-              text(
-                  497, 37,
-                  "@" + user,
-                  15, "end", "#666"
-              )
+              text(497, 37, "@" + user, 15, "end", "#666666")
 
               # Circular progress background
 
               svg.append(
-                  '<circle cx="80" cy="126" r="46" '
-                  'fill="none" stroke="#e6e6e6" '
-                  'stroke-width="6"/>'
+                  '<circle cx="80" cy="126" r="46" fill="none" '
+                  'stroke="#e6e6e6" stroke-width="6"/>'
               )
 
-              # Circular progress indicator
+              # Circular progress
 
               if total and limit:
                   pct = min(100, 100 * total / limit)
 
                   svg.append(
-                      '<circle cx="80" cy="126" r="46" '
-                      'fill="none" stroke="#f59e0b" '
-                      'stroke-width="6" '
-                      'stroke-linecap="round" '
-                      'pathLength="100" '
+                      '<circle cx="80" cy="126" r="46" fill="none" '
+                      'stroke="#f59e0b" stroke-width="6" '
+                      'stroke-linecap="round" pathLength="100" '
                       f'stroke-dasharray="{pct} 100" '
                       'transform="rotate(-90 80 126)"/>'
                   )
 
               text(
                   80, 129,
-                  total if total is not None else "—",
-                  25, "middle"
-              )
-
-              text(
-                  80, 148,
-                  "solved" if lc else "badges",
-                  12, "middle", "#666"
-              )
-
-              # Statistics and progress bars
-
-              for i, (label, value, maximum) in enumerate(rows):
-                  y = 79 + 46 * i
-
-                  text(
-                      161, y,
-                      label if len(label) <= 22
-                      else label[:20] + "…",
-                      17
-                  )
-
-                  text(
-                      496, y,
-                      f"{value} / {maximum}"
-                      if lc else f"{value} ★",
-                      15, "end", "#666"
-                  )
-
-                  color = [
-                      "#50b561",
-                      "#efad42",
-                      "#d9534f"
-                  ][i]
-
-                  width = (
-                      round(335 * min(1, value / maximum), 2)
-                      if maximum else 0
-                  )
-
-                  svg.append(
-                      f'<rect x="161" y="{y+10}" '
-                      'width="335" height="5" '
-                      'rx="2.5" fill="#e6e6e6"/>'
-                  )
-
-                  svg.append(
-                      f'<rect x="161" y="{y+10}" '
-                      f'width="{width}" height="5" '
+                  total if total is not
