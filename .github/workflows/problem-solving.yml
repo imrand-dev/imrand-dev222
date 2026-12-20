@@ -1,4 +1,4 @@
-name: Problem Solving Cards
+name: HackerRank Stats Card
 
 on:
   workflow_dispatch:
@@ -13,7 +13,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: problem-solving-cards
+  group: hackerrank-stats-card
   cancel-in-progress: true
 
 jobs:
@@ -25,13 +25,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Lato font and SVG tools
+      - name: Install Lato Font and SVG Tools
         run: |
           sudo apt-get update
           sudo apt-get install -y fonts-lato inkscape
           fc-cache -f
 
-      - name: Generate profile cards
+      - name: Generate HackerRank Card
         id: cards
         shell: python
         run: |
@@ -45,23 +45,23 @@ jobs:
           from datetime import datetime, timezone, timedelta
           from xml.etree import ElementTree as ET
 
+          # Output Directory
+
           out = Path("assets/problem-solving")
           out.mkdir(parents=True, exist_ok=True)
 
           md = Path("README.md").read_text(encoding="utf8")
 
-          # Bangladesh Timezone and Date Format
+          # Bangladesh Timezone
 
           tz = timezone(timedelta(hours=6))
           date = datetime.now(tz).strftime("%d-%m-%Y")
 
-          # API Request
+          # Fetch HackerRank Data
 
-          def fetch(url, body=None):
-              data = json.dumps(body).encode() if body else None
+          def fetch(url):
 
-              req = http.Request(url, data, {
-                  "Content-Type": "application/json",
+              req = http.Request(url, headers={
                   "User-Agent": "ProfileCards/1.0",
                   "Accept": "application/json"
               })
@@ -69,59 +69,10 @@ jobs:
               with http.urlopen(req, timeout=20) as r:
                   return json.load(r)
 
-          # LeetCode Statistics
-
-          def lc(u):
-              q = """query stats($u:String!){
-                allQuestionsCount{difficulty count}
-                matchedUser(username:$u){
-                  submitStatsGlobal{
-                    acSubmissionNum{difficulty count submissions}
-                  }
-                }
-                userContestRanking(username:$u){
-                  rating attendedContestsCount
-                }
-              }"""
-
-              d = fetch("https://leetcode.com/graphql/", {
-                  "query": q,
-                  "variables": {"u": u}
-              })["data"]
-
-              if not d or not d.get("matchedUser"):
-                  raise ValueError("LeetCode profile unavailable")
-
-              a = {
-                  x["difficulty"]: x
-                  for x in d["matchedUser"]["submitStatsGlobal"]["acSubmissionNum"]
-              }
-
-              b = {
-                  x["difficulty"]: x["count"]
-                  for x in d["allQuestionsCount"]
-              }
-
-              rows = [
-                  (k, a[k]["count"], b[k])
-                  for k in ("Easy", "Medium", "Hard")
-              ]
-
-              rank = d.get("userContestRanking") or {}
-
-              rating = (
-                  round(rank["rating"])
-                  if rank.get("attendedContestsCount")
-                  else "—"
-              )
-
-              footer = f'Accepted submissions: {a["All"]["submissions"]} / Contest rating: {rating}'
-
-              return a["All"]["count"], b["All"], rows, footer
-
           # HackerRank Statistics
 
           def hr(u):
+
               base = "https://www.hackerrank.com/"
 
               badges = fetch(
@@ -143,6 +94,7 @@ jobs:
               ]
 
               try:
+
                   data = fetch(
                       base+"community/v1/test_results/"
                       "hacker_certificate?username="+u
@@ -154,16 +106,22 @@ jobs:
                   )
 
               except Exception:
+
                   print("::warning::Certificate data unavailable")
                   passed = "—"
 
-              footer = f"Certificates: {passed} / Total stars: {sum(n for n,_ in stars)}"
+              total_stars = sum(n for n,_ in stars)
+
+              footer = (
+                  f"Certificates: {passed} / "
+                  f"Total stars: {total_stars}"
+              )
 
               return len(stars), len(badges), rows, footer
 
-          # Responsive SVG Card Design
+          # White Theme SVG Card
 
-          def render(title,u,total,limit,rows,footer):
+          def render(u,total,limit,rows,footer):
 
               s = [
                   '<svg xmlns="http://www.w3.org/2000/svg" '
@@ -173,7 +131,8 @@ jobs:
 
                   '<rect x="1" y="1" '
                   'width="624" height="249" '
-                  'rx="5" fill="#ffffff" stroke="#dedede"/>'
+                  'rx="5" fill="#ffffff" '
+                  'stroke="#dedede"/>'
               ]
 
               # Lato Typography
@@ -192,7 +151,7 @@ jobs:
               # Card Header
 
               text(
-                  25,40,title,
+                  25,40,"HackerRank",
                   30,"start","#111111",700
               )
 
@@ -212,6 +171,7 @@ jobs:
               # Circular Progress Value
 
               if total and limit:
+
                   pct = min(100,100*total/limit)
 
                   s.append(
@@ -224,9 +184,7 @@ jobs:
                       f'transform="rotate(-90 87 137)"/>'
                   )
 
-              code = title=="LeetCode"
-
-              # Main Numerical Count
+              # Total Badges
 
               text(
                   87,140,
@@ -235,12 +193,11 @@ jobs:
               )
 
               text(
-                  87,160,
-                  "Solved" if code else "Badges",
+                  87,160,"Badges",
                   14,"middle","#666666",400
               )
 
-              # Category Statistics
+              # Badge Statistics
 
               for i,(label,n,m) in enumerate(rows):
 
@@ -257,8 +214,7 @@ jobs:
                   )
 
                   text(
-                      578,y,
-                      f"{n} / {m}" if code else f"{n} ★",
+                      578,y,f"{n} ★",
                       18,"end","#808080",700
                   )
 
@@ -304,7 +260,7 @@ jobs:
                   'stroke="#e6e6e6" stroke-width="1"/>'
               )
 
-              # Footer Information
+              # Footer Statistics
 
               text(
                   25,233,footer,
@@ -321,11 +277,12 @@ jobs:
               # Validate SVG
 
               result = "\n".join(s+["</svg>"])
+
               ET.fromstring(result)
 
               return result
 
-          # Preserve Lato Across All Devices
+          # Preserve Lato Font Across Devices
 
           def finalize_svg(path):
 
@@ -344,73 +301,78 @@ jobs:
 
               temp.replace(path)
 
-          # Automatically Extract Usernames From README
+          # Automatically Extract HackerRank Username
 
-          profiles = [
-              ("LeetCode",r"leetcode\.com/u",lc),
-              ("HackerRank",r"hackerrank\.com/profile",hr)
-          ]
+          pattern = (
+              r'<a\s+id="hackerrank-card"\s+'
+              r'href="https://(?:www\.)?hackerrank\.com/'
+              r'profile/([\w.-]+)/?(?:[?#][^"]*)?"'
+          )
 
+          links = re.findall(pattern,md,re.I)
+
+          u = "unknown"
           failed = False
 
-          for title,domain,source in profiles:
+          try:
 
-              key = title.lower()
-              u = "unknown"
+              if len(links)!=1 or links[0] in (".",".."):
 
-              try:
-
-                  pattern = rf'<a\s+id="{key}-card"\s+href="https://(?:www\.)?{domain}/([\w.-]+)/?(?:[?#][^"]*)?"'
-
-                  links = re.findall(pattern,md,re.I)
-
-                  if len(links)!=1 or links[0] in (".",".."):
-                      raise ValueError(f"Check {key}-card in README.md")
-
-                  u = links[0]
-
-                  print(f"Generating {title} card for @{u}")
-
-                  card = render(title,u,*source(u))
-
-              except Exception as err:
-
-                  failed = True
-
-                  print(f"::error::{title} @{u}: {err}")
-
-                  card = render(
-                      title,u,None,0,[],
-                      "Check profile URL or service availability"
+                  raise ValueError(
+                      "Check hackerrank-card in README.md"
                   )
 
-              path = out/(key+".svg")
+              u = links[0]
 
-              path.write_text(
-                  card,
-                  encoding="utf8"
+              print(f"Generating HackerRank card for @{u}")
+
+              card = render(u,*hr(u))
+
+          except Exception as err:
+
+              failed = True
+
+              print(f"::error::HackerRank @{u}: {err}")
+
+              card = render(
+                  u,None,0,[],
+                  "Check profile URL or service availability"
               )
 
-              try:
-                  finalize_svg(path)
+          # Save HackerRank SVG
 
-              except Exception as err:
-                  failed = True
-                  print(f"::error::Font conversion failed: {err}")
+          path = out/"hackerrank.svg"
+
+          path.write_text(
+              card,
+              encoding="utf8"
+          )
+
+          # Convert Font to Vector Paths
+
+          try:
+
+              finalize_svg(path)
+
+          except Exception as err:
+
+              failed = True
+
+              print(f"::error::Font conversion failed: {err}")
 
           if failed:
               raise SystemExit(1)
 
-      - name: Save cards
+      - name: Save HackerRank Card
         if: always() && !cancelled() && steps.cards.outcome != 'skipped'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add assets/problem-solving/{leetcode,hackerrank}.svg
+          git add assets/problem-solving/hackerrank.svg
 
           if ! git diff --cached --quiet; then
-            git commit -m "Refresh problem solving cards"
+            git commit -m "Refresh HackerRank statistics"
             git push
           fi
 
