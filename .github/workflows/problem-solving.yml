@@ -43,7 +43,6 @@ jobs:
 
           def fetch(url, body=None):
               data = json.dumps(body).encode() if body else None
-
               req = http.Request(url, data, {
                   "Content-Type": "application/json",
                   "User-Agent": "ProfileCards/1.0",
@@ -145,14 +144,16 @@ jobs:
 
               return len(stars), len(badges), rows, footer
 
-          # SVG Card Design
+          # SVG Card Design: 626 x 251
 
           def render(title,u,total,limit,rows,footer):
 
               s = [
-                  '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="280" viewBox="0 0 600 280">',
-                  '<rect x="1" y="1" width="598" height="278" rx="7" fill="#ffffff" stroke="#dedede"/>'
+                  '<svg xmlns="http://www.w3.org/2000/svg" width="626" height="251" viewBox="0 0 626 251">',
+                  '<rect x="1" y="1" width="624" height="249" rx="5" fill="#ffffff" stroke="#dedede"/>'
               ]
+
+              # Typography
 
               def text(x,y,v,size=20,anchor="start",color="#171717",weight=600,serif=False):
 
@@ -170,76 +171,81 @@ jobs:
                       f'fill="{color}">{escape(str(v))}</text>'
                   )
 
-              # Header
-
-              text(25,44,title,30,weight=700,serif=True)
+              # Card Header
 
               text(
-                  575,42,"@"+u,
-                  19,"end","#666666",600
+                  25,40,title,
+                  30,"start","#111111",700,True
+              )
+
+              text(
+                  600,39,"@"+u,
+                  20,"end","#777777",700
               )
 
               # Circular Progress Background
 
               s.append(
-                  '<circle cx="90" cy="139" r="53" '
-                  'fill="none" stroke="#e6e6e6" '
+                  '<circle cx="87" cy="137" r="50" '
+                  'fill="none" stroke="#e2e2e2" '
                   'stroke-width="7"/>'
               )
 
               # Circular Progress Value
 
               if total and limit:
-
                   pct = min(100,100*total/limit)
 
                   s.append(
-                      f'<circle cx="90" cy="139" r="53" '
+                      f'<circle cx="87" cy="137" r="50" '
                       f'fill="none" stroke="#f59e0b" '
                       f'stroke-width="7" '
                       f'stroke-linecap="round" '
                       f'pathLength="100" '
                       f'stroke-dasharray="{pct} {100-pct}" '
-                      f'transform="rotate(-90 90 139)"/>'
+                      f'transform="rotate(-90 87 137)"/>'
                   )
 
               code = title=="LeetCode"
 
-              # Total Count
+              # Main Numerical Count
 
               text(
-                  90,145,
+                  87,140,
                   total if total is not None else "—",
-                  36,"middle","#111111",700,True
+                  30,"middle","#111111",700
               )
 
               text(
-                  90,167,
+                  87,160,
                   "Solved" if code else "Badges",
-                  16,"middle","#555555",500
+                  14,"middle","#666666",500
               )
 
               # Category Statistics
 
               for i,(label,n,m) in enumerate(rows):
 
-                  y = 86+49*i
+                  y = 77+49*i
 
-                  label = label if len(label)<=22 else label[:19]+"..."
-
-                  text(
-                      180,y,label,
-                      23,"start","#171717",700,True
+                  label = (
+                      label if len(label)<=22
+                      else label[:19]+"..."
                   )
 
                   text(
-                      575,y,
+                      199,y,label,
+                      23,"start","#111111",700,True
+                  )
+
+                  text(
+                      578,y,
                       f"{n} / {m}" if code else f"{n} ★",
-                      19,"end","#666666",600
+                      18,"end","#808080",700
                   )
 
                   color = [
-                      "#50b561",
+                      "#5cb85c",
                       "#f0ad4e",
                       "#d9534f"
                   ][i]
@@ -247,49 +253,49 @@ jobs:
                   # Progress Bar Background
 
                   s.append(
-                      f'<rect x="180" y="{y+12}" '
-                      f'width="395" height="7" '
-                      f'rx="3.5" fill="#e6e6e6"/>'
+                      f'<rect x="199" y="{y+10}" '
+                      f'width="379" height="5" '
+                      f'rx="2.5" fill="#e2e2e2"/>'
                   )
 
                   # Progress Bar Value
 
-                  width = 395*min(1,n/m) if m else 0
+                  width = 379*min(1,n/m) if m else 0
 
                   s.append(
-                      f'<rect x="180" y="{y+12}" '
-                      f'width="{width}" height="7" '
-                      f'rx="3.5" fill="{color}"/>'
+                      f'<rect x="199" y="{y+10}" '
+                      f'width="{width}" height="5" '
+                      f'rx="2.5" fill="{color}"/>'
                   )
 
-              # Empty Statistics
+              # Empty or Unavailable Statistics
 
               if not rows:
 
                   text(
-                      180,142,
+                      199,137,
                       "No starred badges yet"
                       if total==0 else "Stats unavailable",
-                      19,"start","#666666",600
+                      18,"start","#777777",600
                   )
 
               # Footer Separator
 
               s.append(
-                  '<path d="M25 220 H575" '
+                  '<path d="M25 211 H601" '
                   'stroke="#e6e6e6" stroke-width="1"/>'
               )
 
               # Footer Information
 
               text(
-                  25,243,footer,
-                  15,"start","#555555",500
+                  25,233,footer,
+                  13,"start","#666666",500
               )
 
               text(
-                  575,265,date,
-                  14,"end","#777777",500
+                  600,233,date,
+                  12,"end","#777777",500
               )
 
               # Validate SVG
