@@ -1,16 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="520" height="244" viewBox="0 0 520 244">
-<rect x="1" y="1" width="518" height="242" rx="6" fill="white" stroke="#ddd"/>
-<text x="22" y="38" font-family="Georgia,serif" font-size="24" font-weight="600" text-anchor="start" fill="#171717">HackerRank</text>
-<text x="497" y="37" font-family="Arial,sans-serif" font-size="15" font-weight="600" text-anchor="end" fill="#666">@Gennady</text>
-<circle cx="80" cy="126" r="46" fill="none" stroke="#e6e6e6" stroke-width="6" pathLength="100" stroke-dasharray="100 100" transform="rotate(-90 80 126)"/>
-<circle cx="80" cy="126" r="46" fill="none" stroke="#f59e0b" stroke-width="6" pathLength="100" stroke-dasharray="100.0 100" transform="rotate(-90 80 126)"/>
-<text x="80" y="129" font-family="Georgia,serif" font-size="25" font-weight="600" text-anchor="middle" fill="#171717">1</text>
-<text x="80" y="148" font-family="Arial,sans-serif" font-size="12" font-weight="600" text-anchor="middle" fill="#666">badges</text>
-<text x="161" y="79" font-family="Georgia,serif" font-size="17" font-weight="600" text-anchor="start" fill="#171717">Problem Solving</text>
-<text x="496" y="79" font-family="Arial,sans-serif" font-size="15" font-weight="600" text-anchor="end" fill="#666">1 ★</text>
-<rect x="161" y="89" width="335" height="5" rx="2.5" fill="#e6e6e6"/>
-<rect x="161" y="89" width="335" height="5" rx="2.5" fill="#50b561"/>
-<path d="M22 201 H498" stroke="#eee"/>
-<text x="22" y="226" font-family="Arial,sans-serif" font-size="12" font-weight="600" text-anchor="start" fill="#666">Certificates: 0 / Total stars: 1</text>
-<text x="497" y="226" font-family="Arial,sans-serif" font-size="12" font-weight="600" text-anchor="end" fill="#666">2026-12-20 UTC</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="270" viewBox="0 0 520 270">
+<rect x="1" y="1" width="518" height="268" rx="8" fill="white" stroke="#dedede"/>
+<text x="22" y="40" font-family="Arial,sans-serif" font-size="28" font-weight="700" text-anchor="start" fill="#171717">HackerRank</text>
+<text x="497" y="39" font-family="Arial,sans-serif" font-size="18" font-weight="500" text-anchor="end" fill="#666">@Gennady</text>
+<circle cx="80" cy="137" r="49" fill="none" stroke="#e6e6e6" stroke-width="7"/>
+<circle cx="80" cy="137" r="49" fill="none" stroke="#f59e0b" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="100 100" transform="rotate(-90 80 137)"/>
+<text x="80" y="139" font-family="Arial,sans-serif" font-size="32" font-weight="700" text-anchor="middle" fill="#171717">1</text>
+<text x="80" y="161" font-family="Arial,sans-serif" font-size="15" font-weight="500" text-anchor="middle" fill="#666">Badges</text>
+<text x="161" y="85" font-family="Arial,sans-serif" font-size="20" font-weight="600" text-anchor="start" fill="#171717">Problem Solving</text>
+<text x="496" y="85" font-family="Arial,sans-serif" font-size="18" font-weight="500" text-anchor="end" fill="#555">1 ★</text>
+<rect x="161" y="97" width="335" height="7" rx="3.5" fill="#e6e6e6"/>
+<rect x="161" y="97" width="335" height="7" rx="3.5" fill="#50b561"/>
+<path d="M22 218 H498" stroke="#e6e6e6"/>
+<text x="22" y="239" font-family="Arial,sans-serif" font-size="14" font-weight="500" text-anchor="start" fill="#555">Certificates: 0 / Total stars: 1</text>
+<text x="497" y="258" font-family="Arial,sans-serif" font-size="13" font-weight="500" text-anchor="end" fill="#777">2026-12-20 UTC</text>
 </svg>
