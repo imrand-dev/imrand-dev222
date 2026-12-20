@@ -32,13 +32,13 @@
 ## 🧩 Problem Solving
 
 <p align="left">
-  <a id="leetcode-card" href="https://leetcode.com/u/imranxyz/">
-    <img src="https://leetcard.jacoblin.cool/imranxyz?theme=light&font=Lato&ext=heatmap" alt="LeetCode Statistics and Heatmap"/>
+  <a href="https://leetcode.com/u/imranxyz/">
+    <img src="https://leetcard.jacoblin.cool/imranxyz?theme=light&font=Lato&ext=heatmap" alt="LeetCode Statistics"/>
   </a>
 </p>
 
 <p align="left">
-  <a id="hackerrank-card" href="https://www.hackerrank.com/profile/wesnerm">
+  <a href="https://www.hackerrank.com/profile/imranyxz">
     <img src="./assets/problem-solving/hackerrank.svg" width="498" alt="HackerRank Statistics"/>
   </a>
 </p>
