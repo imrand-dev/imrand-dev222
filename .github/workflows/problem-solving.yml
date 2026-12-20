@@ -1,4 +1,4 @@
-name: HackerRank Stats Card
+name: Problem Solving Cards
 
 on:
   workflow_dispatch:
@@ -13,7 +13,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: hackerrank-stats-card
+  group: problem-solving-cards
   cancel-in-progress: true
 
 jobs:
@@ -25,58 +25,234 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Lato Font and SVG Tools
+      - name: Install Fonts and SVG Tools
         run: |
           sudo apt-get update
           sudo apt-get install -y fonts-lato inkscape
           fc-cache -f
 
-      - name: Generate HackerRank Card
+      - name: Generate Problem Solving Cards
         id: cards
         shell: python
         run: |
           import json
           import re
-          import urllib.request as http
           import subprocess
+          import urllib.request as http
 
           from pathlib import Path
           from html import escape
           from datetime import datetime, timezone, timedelta
           from xml.etree import ElementTree as ET
 
-          # Output Directory
-
           out = Path("assets/problem-solving")
           out.mkdir(parents=True, exist_ok=True)
 
           md = Path("README.md").read_text(encoding="utf8")
 
-          # Bangladesh Timezone
-
           tz = timezone(timedelta(hours=6))
-          date = datetime.now(tz).strftime("%d-%m-%Y")
+          today = datetime.now(tz).date()
+          date = today.strftime("%d-%m-%Y")
 
-          # Fetch HackerRank Data
+          # API Request
 
-          def fetch(url):
-
-              req = http.Request(url, headers={
-                  "User-Agent": "ProfileCards/1.0",
+          def fetch(url, body=None, headers=None):
+              h = {
+                  "User-Agent": "Mozilla/5.0",
                   "Accept": "application/json"
-              })
+              }
 
-              with http.urlopen(req, timeout=20) as r:
+              if headers:
+                  h.update(headers)
+
+              data = None
+
+              if body is not None:
+                  data = json.dumps(body).encode()
+                  h["Content-Type"] = "application/json"
+
+              req = http.Request(url, data=data, headers=h)
+
+              with http.urlopen(req, timeout=25) as r:
                   return json.load(r)
+
+          def graphql(u, query, variables=None):
+              v = {"u": u}
+              v.update(variables or {})
+
+              result = fetch(
+                  "https://leetcode.com/graphql/",
+                  {"query": query, "variables": v},
+                  {
+                      "Referer": f"https://leetcode.com/u/{u}/",
+                      "Origin": "https://leetcode.com"
+                  }
+              )
+
+              if result.get("errors"):
+                  raise ValueError(str(result["errors"]))
+
+              return result["data"]
+
+          # Platform Logos
+
+          def logo(platform):
+
+              if platform == "hackerrank":
+                  return (
+                      '<svg x="25" y="16" width="36" height="40" '
+                      'viewBox="45 26 422 460" '
+                      'preserveAspectRatio="xMidYMid meet">'
+                      '<path fill="#2ec866" d="'
+                      'M454.843 141.001c-13.019-22.417-172.832-115-198.859-115-'
+                      '26.019 0-185.895 92.351-198.84 115-12.947 22.649-'
+                      '13.019 207.358 0 230.009 13.018 22.639 172.839 '
+                      '114.989 198.84 114.989 26 0 185.841-92.466 '
+                      '198.851-114.999 13.007-22.533 13.016-207.583.008-229.999z'
+                      'M309.862 398.15c-3.559 0-36.756-32.137-34.141-34.762.'
+                      '781-.78 5.625-1.328 15.768-1.644 0-23.564.53-61.622.'
+                      '844-77.553.038-1.814-.395-3.081-.395-5.256h-71.812'
+                      'c0 6.379-.412 32.523 1.232 65.479.205 4.078-1.42 '
+                      '5.353-5.158 5.335-9.102-.025-18.211-.099-27.321-.071-'
+                      '3.683.009-5.274-1.374-5.157-5.488.826-30.043 '
+                      '2.66-75.488-.134-191.07v-2.849c-8.688-.314-14.717-.862-'
+                      '15.508-1.652-2.624-2.624 31.032-34.76 34.581-34.76 '
+                      '3.558 0 36.989 32.145 34.383 34.76-.782.781-7.098 '
+                      '1.338-15.067 1.652v2.84c-2.174 23.135-1.823 71.506-'
+                      '2.362 94.686h72.107c0-4.089.351-31.212-1.077-75.145-'
+                      '.091-3.047.853-4.646 3.781-4.672 9.945-.072 '
+                      '19.9-.117 29.855-.055 3.108.019 4.105 1.546 '
+                      '4.043 4.834-3.28 171.861-.594 159.867-.594 188.975 '
+                      '7.97.315 15.112.864 15.895 1.655 2.588 2.615-'
+                      '30.205 34.761-33.763 34.761z"/>'
+                      '</svg>'
+                  )
+
+              return (
+                  '<g transform="translate(25 18)" '
+                  'fill="none" stroke-linecap="round" '
+                  'stroke-linejoin="round" stroke-width="4">'
+                  '<path d="M23 2 L7 18 Q1 24 7 30 L14 36" '
+                  'stroke="#111111"/>'
+                  '<path d="M18 8 L29 19" stroke="#FFA116"/>'
+                  '<path d="M14 36 Q20 42 29 32" '
+                  'stroke="#FFA116"/>'
+                  '<path d="M13 25 H33" stroke="#B3B3B3"/>'
+                  '</g>'
+              )
+
+          # LeetCode Statistics
+
+          def leetcode(u):
+              q = """query stats($u:String!){
+                allQuestionsCount{difficulty count}
+                matchedUser(username:$u){
+                  profile{ranking}
+                  submitStatsGlobal{
+                    acSubmissionNum{difficulty count submissions}
+                  }
+                }
+                userContestRanking(username:$u){
+                  rating attendedContestsCount
+                }
+              }"""
+
+              d = graphql(u, q)
+              user = d.get("matchedUser")
+
+              if not user:
+                  raise ValueError("LeetCode profile unavailable")
+
+              a = {
+                  x["difficulty"]: x
+                  for x in user["submitStatsGlobal"]["acSubmissionNum"]
+              }
+
+              b = {
+                  x["difficulty"]: x["count"]
+                  for x in d["allQuestionsCount"]
+              }
+
+              rows = [
+                  (k, a[k]["count"], b[k])
+                  for k in ("Easy", "Medium", "Hard")
+              ]
+
+              rank = user["profile"].get("ranking")
+              contest = d.get("userContestRanking") or {}
+
+              rating = (
+                  round(contest["rating"])
+                  if contest.get("attendedContestsCount")
+                  else "—"
+              )
+
+              footer = (
+                  f'Accepted submissions: {a["All"]["submissions"]}'
+                  f' / Contest rating: {rating}'
+              )
+
+              return a["All"]["count"], b["All"], rows, footer, rank
+
+          # LeetCode Heatmap - Last 52 Weeks
+
+          def heatmap(u):
+              q = """query calendar($u:String!,$year:Int){
+                matchedUser(username:$u){
+                  userCalendar(year:$year){
+                    submissionCalendar
+                  }
+                }
+              }"""
+
+              start = today - timedelta(days=363)
+              activity = {}
+
+              for year in range(start.year, today.year + 1):
+
+                  d = graphql(u, q, {"year": year})
+                  user = d.get("matchedUser")
+
+                  if not user:
+                      raise ValueError("Calendar unavailable")
+
+                  raw = user["userCalendar"].get(
+                      "submissionCalendar"
+                  )
+
+                  if raw is None:
+                      raise ValueError("Submission calendar unavailable")
+
+                  values = (
+                      json.loads(raw)
+                      if isinstance(raw, str)
+                      else raw
+                  )
+
+                  for stamp, count in values.items():
+
+                      if str(stamp).isdigit():
+                          day = datetime.fromtimestamp(
+                              int(stamp), timezone.utc
+                          ).date()
+                      else:
+                          day = datetime.strptime(
+                              stamp, "%Y-%m-%d"
+                          ).date()
+
+                      if start <= day <= today:
+                          activity[day] = int(count)
+
+              return start, activity
 
           # HackerRank Statistics
 
-          def hr(u):
+          def hackerrank(u):
 
               base = "https://www.hackerrank.com/"
 
               badges = fetch(
-                  base+"rest/hackers/"+u+"/badges"
+                  base + "rest/hackers/" + u + "/badges"
               )["models"]
 
               if not isinstance(badges, list):
@@ -85,59 +261,62 @@ jobs:
               stars = sorted([
                   (int(b["stars"]), b["badge_name"])
                   for b in badges
-                  if int(b.get("stars") or 0)>0
+                  if int(b.get("stars") or 0) > 0
               ], reverse=True)
 
               rows = [
-                  (label, n, stars[0][0])
+                  (label, n, max(6, n))
                   for n, label in stars[:3]
               ]
 
               try:
-
                   data = fetch(
-                      base+"community/v1/test_results/"
-                      "hacker_certificate?username="+u
+                      base + "community/v1/test_results/"
+                      "hacker_certificate?username=" + u
                   )["data"]
 
                   passed = sum(
-                      c["attributes"]["status"]=="test_passed"
+                      c["attributes"]["status"] == "test_passed"
                       for c in data
                   )
 
               except Exception:
-
                   print("::warning::Certificate data unavailable")
                   passed = "—"
 
-              total_stars = sum(n for n,_ in stars)
-
               footer = (
                   f"Certificates: {passed} / "
-                  f"Total stars: {total_stars}"
+                  f"Total stars: {sum(n for n, _ in stars)}"
               )
 
-              return len(stars), len(badges), rows, footer
+              return len(stars), len(badges), rows, footer, None
 
-          # White Theme SVG Card
+          # White Theme Responsive Card
 
-          def render(u,total,limit,rows,footer):
+          def render(platform, u, total, limit, rows,
+                     footer, rank=None, calendar=None):
+
+              is_lc = platform == "leetcode"
+              height = 400 if is_lc else 251
 
               s = [
-                  '<svg xmlns="http://www.w3.org/2000/svg" '
-                  'width="626" height="251" '
-                  'viewBox="0 0 626 251" '
-                  'preserveAspectRatio="xMinYMin meet">',
+                  f'<svg xmlns="http://www.w3.org/2000/svg" '
+                  f'width="626" height="{height}" '
+                  f'viewBox="0 0 626 {height}" '
+                  f'preserveAspectRatio="xMinYMin meet" '
+                  f'role="img">',
 
-                  '<rect x="1" y="1" '
-                  'width="624" height="249" '
-                  'rx="5" fill="#ffffff" '
-                  'stroke="#dedede"/>'
+                  f'<title>{escape(platform)} statistics '
+                  f'for {escape(u)}</title>',
+
+                  f'<rect x="1" y="1" width="624" '
+                  f'height="{height-2}" rx="5" '
+                  f'fill="#ffffff" stroke="#dedede"/>'
               ]
 
-              # Lato Typography
-
-              def text(x,y,v,size=20,anchor="start",color="#171717",weight=700):
+              def text(x, y, value, size=20,
+                       anchor="start", color="#111111",
+                       weight=700):
 
                   s.append(
                       f'<text x="{x}" y="{y}" '
@@ -145,22 +324,27 @@ jobs:
                       f'font-size="{size}" '
                       f'font-weight="{weight}" '
                       f'text-anchor="{anchor}" '
-                      f'fill="{color}">{escape(str(v))}</text>'
+                      f'fill="{color}">'
+                      f'{escape(str(value))}</text>'
                   )
 
-              # Card Header
+              # Header: Platform Logo and Username
+              # No platform title and no @ prefix
+
+              s.append(logo(platform))
 
               text(
-                  25,40,"HackerRank",
-                  30,"start","#111111",700
+                  76, 45, u,
+                  28, "start", "#111111", 700
               )
 
-              text(
-                  600,39,"@"+u,
-                  20,"end","#777777",700
-              )
+              if is_lc and rank is not None:
+                  text(
+                      600, 44, f"#{rank}",
+                      22, "end", "#808080", 700
+                  )
 
-              # Circular Progress Background
+              # Circular Progress Indicator
 
               s.append(
                   '<circle cx="87" cy="137" r="50" '
@@ -168,15 +352,15 @@ jobs:
                   'stroke-width="7"/>'
               )
 
-              # Circular Progress Value
-
               if total and limit:
 
-                  pct = min(100,100*total/limit)
+                  pct = min(100, 100 * total / limit)
+
+                  color = "#FFA116" if is_lc else "#2ec866"
 
                   s.append(
                       f'<circle cx="87" cy="137" r="50" '
-                      f'fill="none" stroke="#f59e0b" '
+                      f'fill="none" stroke="{color}" '
                       f'stroke-width="7" '
                       f'stroke-linecap="round" '
                       f'pathLength="100" '
@@ -184,195 +368,345 @@ jobs:
                       f'transform="rotate(-90 87 137)"/>'
                   )
 
-              # Total Badges
-
               text(
-                  87,140,
+                  87, 140,
                   total if total is not None else "—",
-                  30,"middle","#111111",700
+                  32, "middle", "#111111", 700
               )
 
               text(
-                  87,160,"Badges",
-                  14,"middle","#666666",400
+                  87, 160,
+                  "Solved" if is_lc else "Badges",
+                  14, "middle", "#666666", 400
               )
 
-              # Badge Statistics
+              # Category Progress Bars
 
-              for i,(label,n,m) in enumerate(rows):
+              for i, (label, n, m) in enumerate(rows):
 
-                  y = 77+49*i
+                  y = 80 + 49 * i
 
-                  label = (
-                      label if len(label)<=22
-                      else label[:19]+"..."
+                  if len(label) > 22:
+                      label = label[:19] + "..."
+
+                  text(
+                      199, y, label,
+                      23, "start", "#111111", 700
                   )
 
                   text(
-                      199,y,label,
-                      23,"start","#111111",700
-                  )
-
-                  text(
-                      578,y,f"{n} ★",
-                      18,"end","#808080",700
+                      590, y,
+                      f"{n} / {m}" if is_lc else f"{n} ★",
+                      18, "end", "#808080", 700
                   )
 
                   color = [
-                      "#5cb85c",
-                      "#f0ad4e",
-                      "#d9534f"
+                      "#00B8A3",
+                      "#FFC01E",
+                      "#FF375F"
                   ][i]
 
-                  # Progress Bar Background
-
                   s.append(
                       f'<rect x="199" y="{y+10}" '
-                      f'width="379" height="5" '
-                      f'rx="2.5" fill="#e2e2e2"/>'
+                      f'width="391" height="5" rx="2.5" '
+                      f'fill="#e2e2e2"/>'
                   )
 
-                  # Progress Bar Value
+                  width = 391 * min(1, n/m) if m else 0
 
-                  width = 379*min(1,n/m) if m else 0
-
-                  s.append(
-                      f'<rect x="199" y="{y+10}" '
-                      f'width="{width}" height="5" '
-                      f'rx="2.5" fill="{color}"/>'
-                  )
-
-              # Empty or Unavailable Statistics
+                  if width > 0:
+                      s.append(
+                          f'<rect x="199" y="{y+10}" '
+                          f'width="{width}" height="5" '
+                          f'rx="2.5" fill="{color}"/>'
+                      )
 
               if not rows:
-
                   text(
-                      199,137,
+                      199, 137,
                       "No starred badges yet"
-                      if total==0 else "Stats unavailable",
-                      18,"start","#777777",700
+                      if total == 0 else "Statistics unavailable",
+                      18, "start", "#777777", 400
                   )
 
-              # Footer Separator
+              # Footer
 
               s.append(
                   '<path d="M25 211 H601" '
                   'stroke="#e6e6e6" stroke-width="1"/>'
               )
 
-              # Footer Statistics
-
               text(
-                  25,233,footer,
-                  13,"start","#666666",400
+                  25, 233, footer,
+                  13, "start", "#666666", 400
               )
 
-              # Last Updated: DD-MM-YYYY
+              if not is_lc:
+                  text(
+                      600, 233, date,
+                      12, "end", "#777777", 400
+                  )
 
-              text(
-                  600,233,date,
-                  12,"end","#777777",400
-              )
+              # LeetCode Submission Heatmap
 
-              # Validate SVG
+              if is_lc:
 
-              result = "\n".join(s+["</svg>"])
+                  s.append(
+                      '<path d="M25 249 H601" '
+                      'stroke="#e6e6e6" stroke-width="1"/>'
+                  )
 
+                  text(
+                      25, 274,
+                      "Heatmap (Last 52 Weeks)",
+                      19, "start", "#111111", 700
+                  )
+
+                  if calendar is not None:
+
+                      start, activity = calendar
+
+                      active_days = sum(
+                          n > 0 for n in activity.values()
+                      )
+
+                      text(
+                          600, 274,
+                          f"{active_days} active days",
+                          13, "end", "#777777", 400
+                      )
+
+                      colors = [
+                          "#EBEDF0",
+                          "#9BE9A8",
+                          "#40C463",
+                          "#30A14E",
+                          "#216E39"
+                      ]
+
+                      for week in range(52):
+                          for row in range(7):
+
+                              day = start + timedelta(
+                                  days=week*7 + row
+                              )
+
+                              count = activity.get(day, 0)
+
+                              level = (
+                                  0 if count == 0 else
+                                  1 if count <= 2 else
+                                  2 if count <= 5 else
+                                  3 if count <= 9 else 4
+                              )
+
+                              x = 25 + week * 11.1
+                              y = 287 + row * 11.1
+
+                              tooltip = (
+                                  f"{day.strftime('%d-%m-%Y')}: "
+                                  f"{count} submissions"
+                              )
+
+                              s.append(
+                                  f'<rect x="{x:.2f}" '
+                                  f'y="{y:.2f}" '
+                                  f'width="9.4" height="9.4" '
+                                  f'rx="1.5" '
+                                  f'fill="{colors[level]}">'
+                                  f'<title>{tooltip}</title>'
+                                  f'</rect>'
+                              )
+
+                      text(
+                          25, 383,
+                          start.strftime("%d-%m-%Y"),
+                          12, "start", "#666666", 400
+                      )
+
+                      text(
+                          600, 383, date,
+                          12, "end", "#666666", 400
+                      )
+
+                      text(
+                          238, 383, "Less",
+                          11, "start", "#777777", 400
+                      )
+
+                      for i, color in enumerate(colors):
+
+                          x = 269 + i * 13
+
+                          s.append(
+                              f'<rect x="{x}" y="374" '
+                              f'width="10" height="10" '
+                              f'rx="1.5" fill="{color}"/>'
+                          )
+
+                      text(
+                          338, 383, "More",
+                          11, "start", "#777777", 400
+                      )
+
+                  else:
+
+                      text(
+                          313, 330,
+                          "Submission calendar unavailable",
+                          16, "middle", "#777777", 400
+                      )
+
+                      text(
+                          600, 383, date,
+                          12, "end", "#777777", 400
+                      )
+
+              result = "\n".join(s + ["</svg>"])
               ET.fromstring(result)
 
               return result
 
-          # Preserve Lato Font Across Devices
+          # Convert Lato Font to Vector Paths
 
-          def finalize_svg(path):
+          def finalize_svg(path, card):
 
+              raw = path.with_suffix(".raw.svg")
               temp = path.with_suffix(".temp.svg")
 
-              subprocess.run([
-                  "inkscape",
-                  str(path),
-                  "--export-text-to-path",
-                  "--export-plain-svg",
-                  "--export-type=svg",
-                  f"--export-filename={temp}"
-              ], check=True)
+              try:
 
-              ET.parse(temp)
+                  raw.write_text(card, encoding="utf8")
 
-              temp.replace(path)
+                  subprocess.run([
+                      "inkscape",
+                      str(raw),
+                      "--export-text-to-path",
+                      "--export-plain-svg",
+                      "--export-type=svg",
+                      f"--export-filename={temp}"
+                  ], check=True)
 
-          # Automatically Extract HackerRank Username
+                  root = ET.parse(temp).getroot()
 
-          pattern = (
-              r'<a\s+id="hackerrank-card"\s+'
-              r'href="https://(?:www\.)?hackerrank\.com/'
-              r'profile/([\w.-]+)/?(?:[?#][^"]*)?"'
-          )
+                  if any(
+                      e.tag.split("}")[-1] == "text"
+                      for e in root.iter()
+                  ):
+                      raise ValueError("Text conversion incomplete")
 
-          links = re.findall(pattern,md,re.I)
+                  temp.replace(path)
 
-          u = "unknown"
+              finally:
+
+                  raw.unlink(missing_ok=True)
+                  temp.unlink(missing_ok=True)
+
+          # Dynamic Username Detection
+
+          profiles = [
+              ("leetcode", r"leetcode\.com/u", leetcode),
+              ("hackerrank", r"hackerrank\.com/profile", hackerrank)
+          ]
+
           failed = False
 
-          try:
+          for platform, domain, source in profiles:
 
-              if len(links)!=1 or links[0] in (".",".."):
+              path = out / (platform + ".svg")
 
-                  raise ValueError(
-                      "Check hackerrank-card in README.md"
+              try:
+
+                  pattern = (
+                      rf'<a\s+id="{platform}-card"\s+'
+                      rf'href="https://(?:www\.)?{domain}/'
+                      rf'([\w.-]+)/?(?:[?#][^"]*)?"'
                   )
 
-              u = links[0]
+                  links = re.findall(pattern, md, re.I)
 
-              print(f"Generating HackerRank card for @{u}")
+                  if len(links) != 1:
+                      raise ValueError(
+                          f"Check {platform}-card in README.md"
+                      )
 
-              card = render(u,*hr(u))
+                  u = links[0]
 
-          except Exception as err:
+                  if u in (".", ".."):
+                      raise ValueError("Invalid username")
 
-              failed = True
+                  print(f"Generating {platform} for {u}")
 
-              print(f"::error::HackerRank @{u}: {err}")
+                  stats = source(u)
+                  calendar = None
 
-              card = render(
-                  u,None,0,[],
-                  "Check profile URL or service availability"
-              )
+                  if platform == "leetcode":
 
-          # Save HackerRank SVG
+                      try:
+                          calendar = heatmap(u)
 
-          path = out/"hackerrank.svg"
+                          print(
+                              "LeetCode submission calendar fetched."
+                          )
 
-          path.write_text(
-              card,
-              encoding="utf8"
-          )
+                      except Exception as err:
 
-          # Convert Font to Vector Paths
+                          failed = True
 
-          try:
+                          print(
+                              f"::error::Heatmap fetch failed: {err}"
+                          )
 
-              finalize_svg(path)
+                          # Keep an existing valid heatmap if available
 
-          except Exception as err:
+                          if path.exists():
+                              old_svg = path.read_text(encoding="utf8")
 
-              failed = True
+                              if (
+                                  "Heatmap" in old_svg
+                                  and "Submission calendar unavailable"
+                                  not in old_svg
+                              ):
+                                  print("Retaining previous card.")
+                                  continue
 
-              print(f"::error::Font conversion failed: {err}")
+                  card = render(
+                      platform,
+                      u,
+                      *stats,
+                      calendar=calendar
+                  )
+
+                  finalize_svg(path, card)
+
+                  print(f"Successfully generated {path}")
+
+              except Exception as err:
+
+                  failed = True
+
+                  print(f"::error::{platform}: {err}")
+                  print("Previous valid card retained, if available.")
 
           if failed:
               raise SystemExit(1)
 
-      - name: Save HackerRank Card
+      - name: Save Problem Solving Cards
         if: always() && !cancelled() && steps.cards.outcome != 'skipped'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add assets/problem-solving/hackerrank.svg
+          for card in leetcode hackerrank; do
+            file="assets/problem-solving/$card.svg"
+
+            if [ -f "$file" ]; then
+              git add "$file"
+            fi
+          done
 
           if ! git diff --cached --quiet; then
-            git commit -m "Refresh HackerRank statistics"
+            git commit -m "Refresh problem solving statistics"
             git push
           fi
 
