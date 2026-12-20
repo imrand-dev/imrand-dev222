@@ -35,7 +35,7 @@
   <a id="leetcode-card" href="https://leetcode.com/u/nitindahiya/">
     <img src="./assets/problem-solving/leetcode.svg" width="49%" alt="LeetCode Statistics"/>
   </a>
-  <a id="hackerrank-card" href="https://www.hackerrank.com/profile/wesnerm">
+  <a id="hackerrank-card" href="https://www.hackerrank.com/profile/Gennady">
     <img src="./assets/problem-solving/hackerrank.svg" width="49%" alt="HackerRank Statistics"/>
   </a>
 </p>
