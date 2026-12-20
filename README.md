@@ -43,9 +43,6 @@
   </a>
 </p>
 
-
-
-
 ## 📖 Reading
 
 <div align="left">
