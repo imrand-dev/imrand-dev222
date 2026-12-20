@@ -38,7 +38,7 @@
 </p>
 
 <p align="left">
-  <a href="https://www.hackerrank.com/profile/imranyxz">
+  <a href="https://www.hackerrank.com/profile/wesnerm">
     <img src="./assets/problem-solving/hackerrank.svg" width="498" alt="HackerRank Statistics"/>
   </a>
 </p>
