@@ -145,16 +145,14 @@ jobs:
 
               return len(stars), len(badges), rows, footer
 
-          # Professional SVG Card Design
+          # SVG Card Design
 
           def render(title,u,total,limit,rows,footer):
 
               s = [
-                  '<svg xmlns="http://www.w3.org/2000/svg" width="520" height="280" viewBox="0 0 520 280">',
-                  '<rect x="1" y="1" width="518" height="278" rx="6" fill="#ffffff" stroke="#dedede"/>'
+                  '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="280" viewBox="0 0 600 280">',
+                  '<rect x="1" y="1" width="598" height="278" rx="7" fill="#ffffff" stroke="#dedede"/>'
               ]
-
-              # Typography
 
               def text(x,y,v,size=20,anchor="start",color="#171717",weight=600,serif=False):
 
@@ -172,49 +170,51 @@ jobs:
                       f'fill="{color}">{escape(str(v))}</text>'
                   )
 
-              # Card Header
+              # Header
 
-              text(22,43,title,30,weight=700,serif=True)
+              text(25,44,title,30,weight=700,serif=True)
 
               text(
-                  497,41,"@"+u,
+                  575,42,"@"+u,
                   19,"end","#666666",600
               )
 
-              # Circular Progress Indicator
+              # Circular Progress Background
 
               s.append(
-                  '<circle cx="80" cy="139" r="49" '
+                  '<circle cx="90" cy="139" r="53" '
                   'fill="none" stroke="#e6e6e6" '
                   'stroke-width="7"/>'
               )
+
+              # Circular Progress Value
 
               if total and limit:
 
                   pct = min(100,100*total/limit)
 
                   s.append(
-                      f'<circle cx="80" cy="139" r="49" '
+                      f'<circle cx="90" cy="139" r="53" '
                       f'fill="none" stroke="#f59e0b" '
                       f'stroke-width="7" '
                       f'stroke-linecap="round" '
                       f'pathLength="100" '
                       f'stroke-dasharray="{pct} {100-pct}" '
-                      f'transform="rotate(-90 80 139)"/>'
+                      f'transform="rotate(-90 90 139)"/>'
                   )
 
               code = title=="LeetCode"
 
-              # Main Numerical Value
+              # Total Count
 
               text(
-                  80,144,
+                  90,145,
                   total if total is not None else "—",
-                  34,"middle","#111111",700,True
+                  36,"middle","#111111",700,True
               )
 
               text(
-                  80,166,
+                  90,167,
                   "Solved" if code else "Badges",
                   16,"middle","#555555",500
               )
@@ -228,12 +228,12 @@ jobs:
                   label = label if len(label)<=22 else label[:19]+"..."
 
                   text(
-                      161,y,label,
+                      180,y,label,
                       23,"start","#171717",700,True
                   )
 
                   text(
-                      496,y,
+                      575,y,
                       f"{n} / {m}" if code else f"{n} ★",
                       19,"end","#666666",600
                   )
@@ -247,27 +247,27 @@ jobs:
                   # Progress Bar Background
 
                   s.append(
-                      f'<rect x="161" y="{y+12}" '
-                      f'width="335" height="6" '
-                      f'rx="3" fill="#e6e6e6"/>'
+                      f'<rect x="180" y="{y+12}" '
+                      f'width="395" height="7" '
+                      f'rx="3.5" fill="#e6e6e6"/>'
                   )
 
                   # Progress Bar Value
 
-                  width = 335*min(1,n/m) if m else 0
+                  width = 395*min(1,n/m) if m else 0
 
                   s.append(
-                      f'<rect x="161" y="{y+12}" '
-                      f'width="{width}" height="6" '
-                      f'rx="3" fill="{color}"/>'
+                      f'<rect x="180" y="{y+12}" '
+                      f'width="{width}" height="7" '
+                      f'rx="3.5" fill="{color}"/>'
                   )
 
-              # Empty or Unavailable Statistics
+              # Empty Statistics
 
               if not rows:
 
                   text(
-                      161,142,
+                      180,142,
                       "No starred badges yet"
                       if total==0 else "Stats unavailable",
                       19,"start","#666666",600
@@ -276,19 +276,19 @@ jobs:
               # Footer Separator
 
               s.append(
-                  '<path d="M22 220 H498" '
+                  '<path d="M25 220 H575" '
                   'stroke="#e6e6e6" stroke-width="1"/>'
               )
 
               # Footer Information
 
               text(
-                  22,242,footer,
+                  25,243,footer,
                   15,"start","#555555",500
               )
 
               text(
-                  497,265,date,
+                  575,265,date,
                   14,"end","#777777",500
               )
 
