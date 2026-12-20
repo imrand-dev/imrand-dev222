@@ -33,13 +33,13 @@
 
 <p align="center">
   <a id="leetcode-card" href="https://leetcode.com/u/imranxyz/">
-    <img src="./assets/problem-solving/leetcode.svg" width="426" alt="LeetCode Statistics"/>
+    <img src="./assets/problem-solving/leetcode.svg" width="526" alt="LeetCode Statistics"/>
   </a>
 </p>
 
 <p align="center">
   <a id="hackerrank-card" href="https://www.hackerrank.com/profile/imranyxz">
-    <img src="./assets/problem-solving/hackerrank.svg" width="626" alt="HackerRank Statistics"/>
+    <img src="./assets/problem-solving/hackerrank.svg" width="526" alt="HackerRank Statistics"/>
   </a>
 </p>
 
