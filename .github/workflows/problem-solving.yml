@@ -20,29 +20,46 @@ jobs:
   refresh:
     if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
 
     steps:
       - uses: actions/checkout@v4
+
+      - name: Install Lato font and SVG tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-lato inkscape
+          fc-cache -f
 
       - name: Generate profile cards
         id: cards
         shell: python
         run: |
-          import json, re, urllib.request as http
+          import json
+          import re
+          import urllib.request as http
+          import subprocess
+
           from pathlib import Path
           from html import escape
-          from datetime import datetime, timezone
+          from datetime import datetime, timezone, timedelta
           from xml.etree import ElementTree as ET
 
           out = Path("assets/problem-solving")
           out.mkdir(parents=True, exist_ok=True)
 
           md = Path("README.md").read_text(encoding="utf8")
-          date = datetime.now(timezone.utc).strftime("%Y-%m-%d UTC")
+
+          # Bangladesh Timezone and Date Format
+
+          tz = timezone(timedelta(hours=6))
+          date = datetime.now(tz).strftime("%d-%m-%Y")
+
+          # API Request
 
           def fetch(url, body=None):
               data = json.dumps(body).encode() if body else None
+
               req = http.Request(url, data, {
                   "Content-Type": "application/json",
                   "User-Agent": "ProfileCards/1.0",
@@ -144,27 +161,28 @@ jobs:
 
               return len(stars), len(badges), rows, footer
 
-          # SVG Card Design: 626 x 251
+          # Responsive SVG Card Design
 
           def render(title,u,total,limit,rows,footer):
 
               s = [
-                  '<svg xmlns="http://www.w3.org/2000/svg" width="626" height="251" viewBox="0 0 626 251">',
-                  '<rect x="1" y="1" width="624" height="249" rx="5" fill="#ffffff" stroke="#dedede"/>'
+                  '<svg xmlns="http://www.w3.org/2000/svg" '
+                  'width="626" height="251" '
+                  'viewBox="0 0 626 251" '
+                  'preserveAspectRatio="xMinYMin meet">',
+
+                  '<rect x="1" y="1" '
+                  'width="624" height="249" '
+                  'rx="5" fill="#ffffff" stroke="#dedede"/>'
               ]
 
-              # Typography
+              # Lato Typography
 
-              def text(x,y,v,size=20,anchor="start",color="#171717",weight=600,serif=False):
-
-                  font = (
-                      "Georgia, Times New Roman, serif"
-                      if serif else "Arial, sans-serif"
-                  )
+              def text(x,y,v,size=20,anchor="start",color="#171717",weight=700):
 
                   s.append(
                       f'<text x="{x}" y="{y}" '
-                      f'font-family="{font}" '
+                      f'font-family="Lato, Arial, sans-serif" '
                       f'font-size="{size}" '
                       f'font-weight="{weight}" '
                       f'text-anchor="{anchor}" '
@@ -175,7 +193,7 @@ jobs:
 
               text(
                   25,40,title,
-                  30,"start","#111111",700,True
+                  30,"start","#111111",700
               )
 
               text(
@@ -219,7 +237,7 @@ jobs:
               text(
                   87,160,
                   "Solved" if code else "Badges",
-                  14,"middle","#666666",500
+                  14,"middle","#666666",400
               )
 
               # Category Statistics
@@ -235,7 +253,7 @@ jobs:
 
                   text(
                       199,y,label,
-                      23,"start","#111111",700,True
+                      23,"start","#111111",700
                   )
 
                   text(
@@ -276,7 +294,7 @@ jobs:
                       199,137,
                       "No starred badges yet"
                       if total==0 else "Stats unavailable",
-                      18,"start","#777777",600
+                      18,"start","#777777",700
                   )
 
               # Footer Separator
@@ -290,21 +308,41 @@ jobs:
 
               text(
                   25,233,footer,
-                  13,"start","#666666",500
+                  13,"start","#666666",400
               )
+
+              # Last Updated: DD-MM-YYYY
 
               text(
                   600,233,date,
-                  12,"end","#777777",500
+                  12,"end","#777777",400
               )
 
               # Validate SVG
 
               result = "\n".join(s+["</svg>"])
-
               ET.fromstring(result)
 
               return result
+
+          # Preserve Lato Across All Devices
+
+          def finalize_svg(path):
+
+              temp = path.with_suffix(".temp.svg")
+
+              subprocess.run([
+                  "inkscape",
+                  str(path),
+                  "--export-text-to-path",
+                  "--export-plain-svg",
+                  "--export-type=svg",
+                  f"--export-filename={temp}"
+              ], check=True)
+
+              ET.parse(temp)
+
+              temp.replace(path)
 
           # Automatically Extract Usernames From README
 
@@ -346,10 +384,19 @@ jobs:
                       "Check profile URL or service availability"
                   )
 
-              (out/(key+".svg")).write_text(
+              path = out/(key+".svg")
+
+              path.write_text(
                   card,
                   encoding="utf8"
               )
+
+              try:
+                  finalize_svg(path)
+
+              except Exception as err:
+                  failed = True
+                  print(f"::error::Font conversion failed: {err}")
 
           if failed:
               raise SystemExit(1)
