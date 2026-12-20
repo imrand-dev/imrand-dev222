@@ -37,20 +37,23 @@ jobs:
 
           out = Path("assets/problem-solving")
           out.mkdir(parents=True, exist_ok=True)
+
           md = Path("README.md").read_text(encoding="utf8")
           date = datetime.now(timezone.utc).strftime("%Y-%m-%d UTC")
 
           def fetch(url, body=None):
               data = json.dumps(body).encode() if body else None
+
               req = http.Request(url, data, {
                   "Content-Type": "application/json",
                   "User-Agent": "ProfileCards/1.0",
                   "Accept": "application/json"
               })
+
               with http.urlopen(req, timeout=20) as r:
                   return json.load(r)
 
-          # LeetCode statistics
+          # LeetCode Statistics
 
           def lc(u):
               q = """query stats($u:String!){
@@ -89,17 +92,25 @@ jobs:
               ]
 
               rank = d.get("userContestRanking") or {}
-              rating = round(rank["rating"]) if rank.get("attendedContestsCount") else "—"
+
+              rating = (
+                  round(rank["rating"])
+                  if rank.get("attendedContestsCount")
+                  else "—"
+              )
 
               footer = f'Accepted submissions: {a["All"]["submissions"]} / Contest rating: {rating}'
 
               return a["All"]["count"], b["All"], rows, footer
 
-          # HackerRank statistics
+          # HackerRank Statistics
 
           def hr(u):
               base = "https://www.hackerrank.com/"
-              badges = fetch(base+"rest/hackers/"+u+"/badges")["models"]
+
+              badges = fetch(
+                  base+"rest/hackers/"+u+"/badges"
+              )["models"]
 
               if not isinstance(badges, list):
                   raise ValueError("HackerRank profile unavailable")
@@ -134,111 +145,162 @@ jobs:
 
               return len(stars), len(badges), rows, footer
 
-          # White card design
+          # Professional SVG Card Design
 
           def render(title,u,total,limit,rows,footer):
+
               s = [
-                  '<svg xmlns="http://www.w3.org/2000/svg" width="520" height="270" viewBox="0 0 520 270">',
-                  '<rect x="1" y="1" width="518" height="268" rx="8" fill="white" stroke="#dedede"/>'
+                  '<svg xmlns="http://www.w3.org/2000/svg" width="520" height="280" viewBox="0 0 520 280">',
+                  '<rect x="1" y="1" width="518" height="278" rx="6" fill="#ffffff" stroke="#dedede"/>'
               ]
 
-              def text(x,y,v,size=18,anchor="start",color="#171717",weight=500):
+              # Typography
+
+              def text(x,y,v,size=20,anchor="start",color="#171717",weight=600,serif=False):
+
+                  font = (
+                      "Georgia, Times New Roman, serif"
+                      if serif else "Arial, sans-serif"
+                  )
+
                   s.append(
                       f'<text x="{x}" y="{y}" '
-                      f'font-family="Arial,sans-serif" '
+                      f'font-family="{font}" '
                       f'font-size="{size}" '
                       f'font-weight="{weight}" '
                       f'text-anchor="{anchor}" '
                       f'fill="{color}">{escape(str(v))}</text>'
                   )
 
-              # Header
+              # Card Header
 
-              text(22,40,title,28,weight=700)
-              text(497,39,"@"+u,18,"end","#666")
+              text(22,43,title,30,weight=700,serif=True)
 
-              # Progress ring
+              text(
+                  497,41,"@"+u,
+                  19,"end","#666666",600
+              )
+
+              # Circular Progress Indicator
 
               s.append(
-                  '<circle cx="80" cy="137" r="49" '
-                  'fill="none" stroke="#e6e6e6" stroke-width="7"/>'
+                  '<circle cx="80" cy="139" r="49" '
+                  'fill="none" stroke="#e6e6e6" '
+                  'stroke-width="7"/>'
               )
 
               if total and limit:
+
                   pct = min(100,100*total/limit)
 
                   s.append(
-                      f'<circle cx="80" cy="137" r="49" '
-                      f'fill="none" stroke="#f59e0b" stroke-width="7" '
-                      f'stroke-linecap="round" pathLength="100" '
-                      f'stroke-dasharray="{pct} 100" '
-                      f'transform="rotate(-90 80 137)"/>'
+                      f'<circle cx="80" cy="139" r="49" '
+                      f'fill="none" stroke="#f59e0b" '
+                      f'stroke-width="7" '
+                      f'stroke-linecap="round" '
+                      f'pathLength="100" '
+                      f'stroke-dasharray="{pct} {100-pct}" '
+                      f'transform="rotate(-90 80 139)"/>'
                   )
 
               code = title=="LeetCode"
 
+              # Main Numerical Value
+
               text(
-                  80,139,
+                  80,144,
                   total if total is not None else "—",
-                  32,"middle",weight=700
+                  34,"middle","#111111",700,True
               )
 
               text(
-                  80,161,
+                  80,166,
                   "Solved" if code else "Badges",
-                  15,"middle","#666"
+                  16,"middle","#555555",500
               )
 
-              # Statistics and progress bars
+              # Category Statistics
 
               for i,(label,n,m) in enumerate(rows):
-                  y = 85+48*i
 
-                  text(161,y,label[:22],20,weight=600)
+                  y = 86+49*i
+
+                  label = label if len(label)<=22 else label[:19]+"..."
+
+                  text(
+                      161,y,label,
+                      23,"start","#171717",700,True
+                  )
 
                   text(
                       496,y,
                       f"{n} / {m}" if code else f"{n} ★",
-                      18,"end","#555"
+                      19,"end","#666666",600
                   )
 
                   color = [
                       "#50b561",
-                      "#efad42",
+                      "#f0ad4e",
                       "#d9534f"
                   ][i]
 
-                  for w,c in [
-                      (335,"#e6e6e6"),
-                      (335*min(1,n/m) if m else 0,color)
-                  ]:
-                      s.append(
-                          f'<rect x="161" y="{y+12}" '
-                          f'width="{w}" height="7" '
-                          f'rx="3.5" fill="{c}"/>'
-                      )
+                  # Progress Bar Background
+
+                  s.append(
+                      f'<rect x="161" y="{y+12}" '
+                      f'width="335" height="6" '
+                      f'rx="3" fill="#e6e6e6"/>'
+                  )
+
+                  # Progress Bar Value
+
+                  width = 335*min(1,n/m) if m else 0
+
+                  s.append(
+                      f'<rect x="161" y="{y+12}" '
+                      f'width="{width}" height="6" '
+                      f'rx="3" fill="{color}"/>'
+                  )
+
+              # Empty or Unavailable Statistics
 
               if not rows:
+
                   text(
                       161,142,
                       "No starred badges yet"
                       if total==0 else "Stats unavailable",
-                      18
+                      19,"start","#666666",600
                   )
 
-              # Footer
+              # Footer Separator
 
-              s.append('<path d="M22 218 H498" stroke="#e6e6e6"/>')
+              s.append(
+                  '<path d="M22 220 H498" '
+                  'stroke="#e6e6e6" stroke-width="1"/>'
+              )
 
-              text(22,239,footer,14,color="#555")
-              text(497,258,date,13,"end","#777")
+              # Footer Information
+
+              text(
+                  22,242,footer,
+                  15,"start","#555555",500
+              )
+
+              text(
+                  497,265,date,
+                  14,"end","#777777",500
+              )
+
+              # Validate SVG
 
               result = "\n".join(s+["</svg>"])
+
               ET.fromstring(result)
 
               return result
 
-          # Extract usernames automatically from README
+          # Automatically Extract Usernames From README
 
           profiles = [
               ("LeetCode",r"leetcode\.com/u",lc),
@@ -248,10 +310,12 @@ jobs:
           failed = False
 
           for title,domain,source in profiles:
+
               key = title.lower()
               u = "unknown"
 
               try:
+
                   pattern = rf'<a\s+id="{key}-card"\s+href="https://(?:www\.)?{domain}/([\w.-]+)/?(?:[?#][^"]*)?"'
 
                   links = re.findall(pattern,md,re.I)
@@ -266,7 +330,9 @@ jobs:
                   card = render(title,u,*source(u))
 
               except Exception as err:
+
                   failed = True
+
                   print(f"::error::{title} @{u}: {err}")
 
                   card = render(
@@ -274,7 +340,10 @@ jobs:
                       "Check profile URL or service availability"
                   )
 
-              (out/(key+".svg")).write_text(card,encoding="utf8")
+              (out/(key+".svg")).write_text(
+                  card,
+                  encoding="utf8"
+              )
 
           if failed:
               raise SystemExit(1)
