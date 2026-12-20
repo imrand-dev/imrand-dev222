@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="318" viewBox="0 0 460 318">
+<rect x="1" y="1" width="458" height="316" rx="16" fill="#11151c" stroke="#303844"/>
+<g font-family="Segoe UI,Arial,sans-serif">
+<text x="24" y="36" font-size="21" fill="#ffffff" font-weight="650" text-anchor="start">HackerRank</text>
+<text x="436" y="36" font-size="15" fill="#a1adbc" font-weight="400" text-anchor="end">@imranyxz</text>
+<text x="24" y="87" font-size="38" fill="#64dfc0" font-weight="700" text-anchor="start">0</text>
+<text x="436" y="84" font-size="17" fill="#a1adbc" font-weight="400" text-anchor="end">starred badges</text>
+<path d="M24 106H436 M24 275H436" stroke="#303844"/>
+<text x="24" y="134" font-size="16" fill="#e6edf3" font-weight="400" text-anchor="start">—</text>
+<text x="436" y="134" font-size="16" fill="#64dfc0" font-weight="600" text-anchor="end"></text>
+<text x="24" y="165" font-size="16" fill="#e6edf3" font-weight="400" text-anchor="start">—</text>
+<text x="436" y="165" font-size="16" fill="#64dfc0" font-weight="600" text-anchor="end"></text>
+<text x="24" y="196" font-size="16" fill="#e6edf3" font-weight="400" text-anchor="start">—</text>
+<text x="436" y="196" font-size="16" fill="#64dfc0" font-weight="600" text-anchor="end"></text>
+<text x="24" y="227" font-size="16" fill="#e6edf3" font-weight="400" text-anchor="start">—</text>
+<text x="436" y="227" font-size="16" fill="#64dfc0" font-weight="600" text-anchor="end"></text>
+<text x="24" y="258" font-size="16" fill="#e6edf3" font-weight="400" text-anchor="start">Certificates</text>
+<text x="436" y="258" font-size="16" fill="#64dfc0" font-weight="600" text-anchor="end">0</text>
+<text x="24" y="300" font-size="13" fill="#a1adbc" font-weight="400" text-anchor="start">Updated 2026-12-20 UTC</text>
+</g></svg>
