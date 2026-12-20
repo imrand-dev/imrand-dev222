@@ -28,6 +28,21 @@
 <!-- <img height="280em" src="https://raw.githubusercontent.com/sudiptob2/cf-stats/main/output/light_card.svg" /> -->
 </p>
 
+
+## 🧩 Problem Solving
+
+<p align="center">
+  <a id="leetcode-card" href="https://leetcode.com/u/imranxyz/">
+    <img src="./assets/problem-solving/leetcode.svg" width="49%" alt="LeetCode Statistics"/>
+  </a>
+  <a id="hackerrank-card" href="https://www.hackerrank.com/profile/imranyxz">
+    <img src="./assets/problem-solving/hackerrank.svg" width="49%" alt="HackerRank Statistics"/>
+  </a>
+</p>
+
+
+
+
 ## 📖 Reading
 
 <div align="left">
