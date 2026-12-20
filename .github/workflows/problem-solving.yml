@@ -221,7 +221,7 @@ jobs:
 
               text(
                   60, 35, u,
-                  23, "start", "#111111", 700
+                  25, "start", "#111111", 700
               )
 
               # Circular Progress Background
