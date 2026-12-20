@@ -1,12 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="626" height="251" viewBox="0 0 626 251">
 <rect x="1" y="1" width="624" height="249" rx="5" fill="#ffffff" stroke="#dedede"/>
 <text x="25" y="40" font-family="Georgia, Times New Roman, serif" font-size="30" font-weight="700" text-anchor="start" fill="#111111">HackerRank</text>
-<text x="600" y="39" font-family="Arial, sans-serif" font-size="20" font-weight="700" text-anchor="end" fill="#777777">@imranyxz</text>
+<text x="600" y="39" font-family="Arial, sans-serif" font-size="20" font-weight="700" text-anchor="end" fill="#777777">@wesnerm</text>
 <circle cx="87" cy="137" r="50" fill="none" stroke="#e2e2e2" stroke-width="7"/>
-<text x="87" y="140" font-family="Arial, sans-serif" font-size="30" font-weight="700" text-anchor="middle" fill="#111111">0</text>
+<circle cx="87" cy="137" r="50" fill="none" stroke="#f59e0b" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="100 0" transform="rotate(-90 87 137)"/>
+<text x="87" y="140" font-family="Arial, sans-serif" font-size="30" font-weight="700" text-anchor="middle" fill="#111111">2</text>
 <text x="87" y="160" font-family="Arial, sans-serif" font-size="14" font-weight="500" text-anchor="middle" fill="#666666">Badges</text>
-<text x="199" y="137" font-family="Arial, sans-serif" font-size="18" font-weight="600" text-anchor="start" fill="#777777">No starred badges yet</text>
+<text x="199" y="77" font-family="Georgia, Times New Roman, serif" font-size="23" font-weight="700" text-anchor="start" fill="#111111">Problem Solving</text>
+<text x="578" y="77" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="end" fill="#808080">6 ★</text>
+<rect x="199" y="87" width="379" height="5" rx="2.5" fill="#e2e2e2"/>
+<rect x="199" y="87" width="379" height="5" rx="2.5" fill="#5cb85c"/>
+<text x="199" y="126" font-family="Georgia, Times New Roman, serif" font-size="23" font-weight="700" text-anchor="start" fill="#111111">10 Days of Statistics</text>
+<text x="578" y="126" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="end" fill="#808080">3 ★</text>
+<rect x="199" y="136" width="379" height="5" rx="2.5" fill="#e2e2e2"/>
+<rect x="199" y="136" width="189.5" height="5" rx="2.5" fill="#f0ad4e"/>
 <path d="M25 211 H601" stroke="#e6e6e6" stroke-width="1"/>
-<text x="25" y="233" font-family="Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start" fill="#666666">Certificates: 0 / Total stars: 0</text>
+<text x="25" y="233" font-family="Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start" fill="#666666">Certificates: 3 / Total stars: 9</text>
 <text x="600" y="233" font-family="Arial, sans-serif" font-size="12" font-weight="500" text-anchor="end" fill="#777777">2026-12-20 UTC</text>
 </svg>

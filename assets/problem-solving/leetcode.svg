@@ -1,23 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="626" height="251" viewBox="0 0 626 251">
 <rect x="1" y="1" width="624" height="249" rx="5" fill="#ffffff" stroke="#dedede"/>
 <text x="25" y="40" font-family="Georgia, Times New Roman, serif" font-size="30" font-weight="700" text-anchor="start" fill="#111111">LeetCode</text>
-<text x="600" y="39" font-family="Arial, sans-serif" font-size="20" font-weight="700" text-anchor="end" fill="#777777">@imranxyz</text>
+<text x="600" y="39" font-family="Arial, sans-serif" font-size="20" font-weight="700" text-anchor="end" fill="#777777">@nitindahiya</text>
 <circle cx="87" cy="137" r="50" fill="none" stroke="#e2e2e2" stroke-width="7"/>
-<text x="87" y="140" font-family="Arial, sans-serif" font-size="30" font-weight="700" text-anchor="middle" fill="#111111">0</text>
+<circle cx="87" cy="137" r="50" fill="none" stroke="#f59e0b" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="8.118525656468321 91.88147434353168" transform="rotate(-90 87 137)"/>
+<text x="87" y="140" font-family="Arial, sans-serif" font-size="30" font-weight="700" text-anchor="middle" fill="#111111">337</text>
 <text x="87" y="160" font-family="Arial, sans-serif" font-size="14" font-weight="500" text-anchor="middle" fill="#666666">Solved</text>
 <text x="199" y="77" font-family="Georgia, Times New Roman, serif" font-size="23" font-weight="700" text-anchor="start" fill="#111111">Easy</text>
-<text x="578" y="77" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="end" fill="#808080">0 / 982</text>
+<text x="578" y="77" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="end" fill="#808080">91 / 982</text>
 <rect x="199" y="87" width="379" height="5" rx="2.5" fill="#e2e2e2"/>
-<rect x="199" y="87" width="0.0" height="5" rx="2.5" fill="#5cb85c"/>
+<rect x="199" y="87" width="35.121181262729124" height="5" rx="2.5" fill="#5cb85c"/>
 <text x="199" y="126" font-family="Georgia, Times New Roman, serif" font-size="23" font-weight="700" text-anchor="start" fill="#111111">Medium</text>
-<text x="578" y="126" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="end" fill="#808080">0 / 2166</text>
+<text x="578" y="126" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="end" fill="#808080">221 / 2166</text>
 <rect x="199" y="136" width="379" height="5" rx="2.5" fill="#e2e2e2"/>
-<rect x="199" y="136" width="0.0" height="5" rx="2.5" fill="#f0ad4e"/>
+<rect x="199" y="136" width="38.66989843028624" height="5" rx="2.5" fill="#f0ad4e"/>
 <text x="199" y="175" font-family="Georgia, Times New Roman, serif" font-size="23" font-weight="700" text-anchor="start" fill="#111111">Hard</text>
-<text x="578" y="175" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="end" fill="#808080">0 / 1003</text>
+<text x="578" y="175" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="end" fill="#808080">25 / 1003</text>
 <rect x="199" y="185" width="379" height="5" rx="2.5" fill="#e2e2e2"/>
-<rect x="199" y="185" width="0.0" height="5" rx="2.5" fill="#d9534f"/>
+<rect x="199" y="185" width="9.446660019940179" height="5" rx="2.5" fill="#d9534f"/>
 <path d="M25 211 H601" stroke="#e6e6e6" stroke-width="1"/>
-<text x="25" y="233" font-family="Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start" fill="#666666">Accepted submissions: 0 / Contest rating: —</text>
+<text x="25" y="233" font-family="Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start" fill="#666666">Accepted submissions: 597 / Contest rating: —</text>
 <text x="600" y="233" font-family="Arial, sans-serif" font-size="12" font-weight="500" text-anchor="end" fill="#777777">2026-12-20 UTC</text>
 </svg>
